@@ -673,6 +673,22 @@
     (should (string-suffix-p "..." display))
     (should (= (+ 2 12 2 13 2 8) (string-width (nth 2 affix))))))
 
+(ert-deftest agent-shell-consult-test-status-with-narrowed-buffer ()
+  "Show Ready when narrowing makes the draft inaccessible."
+  (with-temp-buffer
+    (setq major-mode 'agent-shell-mode)
+    (insert "output\n")
+    (let ((end (point)))
+      (setq-local comint-accum-marker (copy-marker (point)))
+      (insert "draft")
+      (setq-local agent-shell--state '((:initialized . t) (:session . ((:id . "test")))))
+      (cl-letf (((symbol-function 'agent-shell-consult--live-p) (lambda (_) t))
+                ((symbol-function 'agent-shell-status) (lambda (&rest _) 'ready)))
+        (should (eq 'draft (nth 2 (agent-shell-consult--status (current-buffer) (current-time)))))
+        (narrow-to-region (point-min) (1- end))
+        (should (eq 'ready (nth 2 (agent-shell-consult--status (current-buffer) (current-time)))))
+        (should (= (point-max) (1- end)))))))
+
 (ert-deftest agent-shell-consult-test-invisible-ids-disambiguate-live-buffers ()
   "Identical candidate text resolves correctly, including deferred actions."
   (agent-shell-consult--setup-embark)

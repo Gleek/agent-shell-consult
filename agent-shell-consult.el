@@ -362,7 +362,7 @@ Permission requests are not unread output.  Attention is optional."
                             'starting)
                            ((not (agent-shell-session-id))
                             'no-session)
-                           ((agent-shell--input) 'draft)
+                           ((ignore-errors (agent-shell--input)) 'draft)
                            (t 'ready))
                    status)))
       (list
