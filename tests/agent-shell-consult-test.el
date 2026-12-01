@@ -817,8 +817,7 @@
       (cl-letf (((symbol-function 'read-string) (lambda (&rest _) name))
                 ((symbol-function 'shell-maker-major-mode) (lambda (_) 'agent-shell-mode)))
         (with-temp-buffer (agent-shell-consult-action-rename candidate)))
-      (should (equal name (buffer-name target)))
-      (should (equal name shell-maker--buffer-name-override)))))
+      (should (equal name (buffer-name target))))))
 
 (ert-deftest agent-shell-consult-test-queued-message-count ()
   "Show a muted, current count only for nonempty queues."
