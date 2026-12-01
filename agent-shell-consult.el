@@ -51,6 +51,12 @@
   "Consult interface for Agent Shell."
   :group 'agent-shell)
 
+(defcustom agent-shell-consult-show-counts t
+  "Show buffer totals in the Active and Inactive headings.
+Totals reflect all buffers in each group when the picker opens."
+  :type 'boolean
+  :group 'agent-shell-consult)
+
 (defcustom agent-shell-consult-session-agents nil
   "Agents whose saved sessions to include after inactive buffers.
 Each entry is an Agent Shell config maker function or a config alist.
@@ -585,6 +591,12 @@ Assign stable candidate IDs using the picker's IDS table."
            (lambda (a b)
              (and (equal (get-text-property 0 'agent-shell-consult-group (car a)) "Active")
                   (equal (get-text-property 0 'agent-shell-consult-group (car b)) "Inactive")))))
+         (group-counts
+          (when agent-shell-consult-show-counts
+            (let (counts)
+              (dolist (entry buffer-entries counts)
+                (let ((group (get-text-property 0 'agent-shell-consult-group (car entry))))
+                  (cl-incf (alist-get group counts 0 nil #'equal)))))))
          (entries buffer-entries)
          (agent-shell-consult--lookup-entry
           (lambda (candidate) (agent-shell-consult--entry candidate entries)))
@@ -601,7 +613,10 @@ Assign stable candidate IDs using the picker's IDS table."
                          :sort nil
                          :group (lambda (candidate transform)
                                   (if transform candidate
-                                    (get-text-property 0 'agent-shell-consult-group candidate)))
+                                    (let* ((group (get-text-property 0 'agent-shell-consult-group
+                                                                     candidate))
+                                           (count (alist-get group group-counts nil nil #'equal)))
+                                      (if count (format "%s (%d)" group count) group))))
                          :narrow (agent-shell-consult--narrow project)
                          :annotate (lambda (candidate)
                                      (agent-shell-consult--affix candidate entries widths))
